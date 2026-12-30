@@ -41,6 +41,9 @@
 @media(max-width:700px){.cat-badge{width:86px;height:75px;right:14px;top:12px}.card.has-badge:not(.cover){padding-top:86px}.card.has-badge:not(.cover)>div:first-child{padding-right:0}.card.cover .cat-badge{width:61px;height:52px;bottom:8px;right:10px}.sticker-summary{gap:6px}.sticker-summary div{padding:10px 6px;border-radius:13px}.sticker-summary strong{font-size:22px}.sticker-summary span{font-size:10px;line-height:1.2}.art.real-proof img{max-width:110px;max-height:110px}}
 .bubble small{display:block;font-size:10px;font-weight:900;color:#7b5d63;line-height:1.2;margin-bottom:3px}
 @media(max-width:700px){.nav{position:static;background:transparent;padding-top:4px}.card.has-badge:not(.cover){padding-top:86px;justify-content:flex-start}.card.has-badge:not(.cover) .questionbox{margin-bottom:auto}.cat-badge{width:100px;height:79px;top:8px}}
+.reply-round .options{display:flex;flex-direction:column}
+.reply-round .option{justify-content:flex-start;text-align:left;padding-inline-start:32px}
+.reply-round .follow-up{display:block;margin-top:5px}
 </style>
 </head>
 <body>
@@ -83,10 +86,17 @@ if(!st.answers||typeof st.answers!=='object')st.answers={};
 if(!st.rounds||typeof st.rounds!=='object')st.rounds={};
 st.page=Math.max(0,Math.min(slides.length-1,st.page));
 function save(){try{localStorage.setItem('our-2026-peach-v4',JSON.stringify(st))}catch{}}
-if(st.quizRevision!==2){
+if((st.quizRevision||0)<2){
  for(const key of ['sticker1','vocab','wordOrigin','phrase2','phrase3'])delete st.answers[key];
  for(const chapter of ['sticker','vocab','phrase'])delete st.rounds[chapter];
  st.quizRevision=2;
+ save();
+}
+if(st.quizRevision<3){
+ delete st.answers.phrase2;
+ delete st.answers.phrase3;
+ if(st.rounds.phrase>1)st.rounds.phrase=1;
+ st.quizRevision=3;
  save();
 }
 const Q={
@@ -103,8 +113,8 @@ const Q={
  quote1:{question:'Хто це сказав?',opts:['Кіріл','Юля'],correct:0,why:'<strong>Кіріл.</strong> Точна фраза «любимасть моя» зустрілася в його повідомленнях 139 разів.'},
  quote2:{question:'Хто це сказав?',opts:['Кіріл','Юля'],correct:1,why:'<strong>Юля.</strong> Це її фірмове «щас любими».'},
  phrase1:{question:'Допиши нашу фразу',opts:['бурмалда','любимасть','мяу'],correct:0,why:'<strong>«што за бурмалда»</strong> — ця точна фраза зустрілась 24 рази в повідомленнях Кіріла.'},
- phrase2:{question:'Допиши фразу Юлі',opts:['бригаду','чекай','іди сюди'],correct:0,why:'Юля написала <strong>«кирюша, бригаду»</strong>.'},
- phrase3:{question:'Допиши фразу Юлі',opts:['шеф','босс','брат'],correct:2,why:'Юля написала <strong>«дабро брат»</strong>.'},
+ phrase2:{question:'Що Юля відповіла?',date:'22 серпня',message:'Я ТАК УЖЕ ЖДУ НЕ ДОЖДУСЬ КОЛИ МИ ВМЕСТЕ БУДЕМ БУРМАЛДЕТЬ ЖИТЬ',opts:['БУДЕМ БУРМАЛДЕТЬ КАЖДЫЙ ДЕНЬ','МЫ САЖРЕМ БЫТОВУХУ','МЫ БУДЕМ ГОТОВИТЬ ВМЕСТЕ'],correct:1,why:'<strong>МЫ САЖРЕМ БЫТОВУХУ</strong><span class="follow-up">Потім ще два повідомлення. «НЕ ОНА НАС» і «А МЫ ЕЁ».</span>'},
+ phrase3:{question:'Що Юля відповіла?',date:'14 червня',message:'ЮЛЬ НОВАЯ ФИРС ТУ ФЕСРУМ ВЫШЛА',opts:['любимый это мой подарок на годовщину','тогда вечером вместе посмотрим','я же говорила что она скоро выйдет'],correct:0,why:'<strong>любимый это мой подарок на годовщину</strong><span class="follow-up">Ти відповів «РІАЛЬНО».</span>'},
  quote3:{question:'Хто це сказав?',opts:['Кіріл','Юля'],correct:1,why:'<strong>Юля!</strong> Ваш внутрішній жарт.'}
 };
 Q.late={question:'Скільки повідомлень ви написали вже після «добраніч»?',opts:['8 450','19 200','36 690','57 300'],correct:2,why:'<strong>36 690 повідомлень!</strong> У 276 вечорах ми знайшли ваші побажання добраніч або відповідні гіфки, а в 272 з них ви ще продовжували писати. Рекорд однієї ночі — 1 356 повідомлень після «сладких снов» о 00:47 15 червня, аж до 04:41.'};
@@ -163,7 +173,14 @@ function render(focus=true){
  case 10:key='audio';content=box(heading('10 · ПОЧУТИ ОДНЕ ОДНОГО',Q[key].question,'Голосові, кружечки і дзвінки — це теж ваші спогади.')+quiz(Q[key],key)+(has(key)?'<div class="stat-grid">'+stat(duration(data.voice),'11 560 голосових')+stat(duration(data.circles),'7 575 кружечків')+stat(duration(data.calls),'тривалість дзвінків')+stat('862','події дзвінків')+'</div>':'')+'<p class="caption">Тривалість за метаданими експорту; у трьох голосових вона відсутня.</p>');break;
  case 11:r=Math.min(1,st.rounds.vocab||0);key=r===0?'vocab':'wordOrigin';content=box(heading('11 · ВАШ СЛОВНИЧОК',Q[key].question,'Лексика, яку зрозумієте тільки ви.')+rounds(r,2)+'<div class="lexicon"><span class="word">любимасть</span><span class="word">любими</span><span class="word">маішочек</span><span class="word">бурмалда</span><span class="word">дабро</span><span class="word">кирюша</span></div>'+quiz(Q[key],key)+(has(key)?'<p class="caption">І ще одне слово року — «бурмалда»: 668 у Кіріла і 85 у Юлі (точне написання).</p>':'') ,'soft');break;
  case 12:r=Math.min(2,st.rounds.quote||0);key='quote'+(r+1);const qs=['любимасть моя','щас любими','ЭТО НАС БРАТКИ ПОЗДРАВЛЯЮТ САЛЮТАМИ В ГОДОВЩИНУ'];content=box(heading('12 · ВГАДАЙ АВТОРА',Q[key].question,'Точні фрази з вашого листування, без вигаданих цитат.')+rounds(r,3)+'<blockquote class="quote">«'+E(qs[r])+'»</blockquote>'+quiz(Q[key],key));break;
- case 13:r=Math.min(2,st.rounds.phrase||0);key='phrase'+(r+1);const fragments=['што за …','кирюша, …','дабро …'];content=box(heading('13 · ФІРМОВІ ФРАЗИ',Q[key].question)+rounds(r,3)+'<div class="split"><div><blockquote class="quote">«'+E(fragments[r])+'»</blockquote>'+quiz(Q[key],key)+'</div>'+art(r===0?'cat-10':r===1?'cat-15':'cat-16','Peach & Goma')+'</div>','soft');break;
+ case 13:{
+  r=Math.min(2,st.rounds.phrase||0);
+  key='phrase'+(r+1);
+  const q=Q[key];
+  const prompt=q.message?'<div class="bubble-pair"><span class="stamp">'+E(q.date)+'</span><div class="bubble"><small>Кіріл</small>'+E(q.message)+'</div></div>':'<blockquote class="quote">«што за …»</blockquote>';
+  content=box(heading('13 · ФІРМОВІ ФРАЗИ',q.question)+rounds(r,3)+'<div class="split"><div'+(q.message?' class="reply-round"':'')+'>'+prompt+quiz(q,key)+'</div>'+art(r===0?'cat-10':r===1?'cat-15':'cat-16','Peach & Goma')+'</div>','soft');
+  break;
+ }
  case 14:const mmax=Math.max(...data.months.map(x=>x[1]));content=box(heading('14 · МІСЯЦЬ ЗА МІСЯЦЕМ','І так увесь рік','Маленька карта того, скільки ви спілкувалися.')+'<span class="stat">'+F(data.messages)+'</span><span class="stat-label">повідомлень в основному чаті</span><div class="bar-chart">'+data.months.map(x=>'<div class="bar"><span>'+x[0]+'</span><div class="bar-bg" role="img" aria-label="'+x[0]+': '+F(x[1])+' повідомлень"><i style="width:'+(x[1]/mmax*100).toFixed(1)+'%"></i></div><b>'+F(x[1])+'</b></div>').join('')+'</div><p class="caption">Лютий та грудень охоплюють лише дати наданого архіву.</p>');break;
  case 15:content=box(heading('15 · НЕ ПРО ЦИФРИ','Що забрати з собою в 2027?','Обери один спогад. Тут немає правильної відповіді, бо цінність моменту знаєш лише ти.')+'<div class="memory-grid">'+memories.map(x=>'<button class="memory '+(st.memory===x.id?'selected':'')+'" data-memory="'+x.id+'" aria-pressed="'+(st.memory===x.id)+'"><span>'+x.date+'</span>'+E(x.name)+'</button>').join('')+'</div><label for="note" class="caption">Або твій власний спогад (необов’язково)</label><textarea id="note" class="note-field" maxlength="500" placeholder="Я найбільше хочу пам’ятати…">'+E(st.note||'')+'</textarea><p class="tiny">Цей вибір залишається тільки на твоєму пристрої.</p>','rose-card');break;
  case 16:content=box(heading('16 · ОСТАННІЙ ЕКСПОНАТ','Конверт для Юлечки','Найважливіше не помістилося в жодну статистику.')+(st.opened?'<div class="letter"><p>Малішочек мой маленький, спасибо тебе за всьо, што було в цьом году. Це був самий яркій, самий лучший і самий насищений год в моей жизні. Я очень рад, што в цьом году встретіл тебя, і што у нас столько запомінающихся крутих моментов. Я хочу, щоб і дальше каждий год їх ставало всьо больше і больше.</p><p>Спасибо за всьо, што ти сделала для меня, маліш. Я всьо очень ценю і очень благодарен тебе за всьо.</p><p>ЛЮБЛЮЮЮЮ ТІБЯЯЯ, ЛЮБОВЬ МОЯ 💋💋💋💋💋💋💋💋💋💋💋💋💋</p></div>'+media('cat-07','Котики обіймаються').replace('<img ','<img class="final-art" ')+'<p class="score-end center">Вгадані відповіді: '+score()+' · Але головна перемога — ви двоє.</p>':'<button class="envelope" id="open-letter" aria-label="Відкрити лист"><span class="seal">♥</span><strong>Від Кіріла, для Юлі</strong></button><p class="caption center">Натисни на печатку, щоб прочитати лист.</p>'),'center soft');next.textContent=st.opened?'Знову на початок ↻':'Відкрити лист ♡';break;
