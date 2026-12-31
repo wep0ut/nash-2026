@@ -44,17 +44,79 @@
 .reply-round .options{display:flex;flex-direction:column}
 .reply-round .option{justify-content:flex-start;text-align:left;padding-inline-start:32px}
 .reply-round .follow-up{display:block;margin-top:5px}
+
+/* New Year: quiet background, different motion for the quiz, night and letter. */
+body{isolation:isolate}
+.wrap{position:relative;z-index:1}
+.snow{top:0;left:0;right:0;bottom:0;width:auto;height:auto;overflow:hidden;z-index:0;letter-spacing:normal;pointer-events:none;color:#b66b7b;line-height:1}
+.snow span{position:absolute;top:0;left:var(--left);font-size:var(--size);opacity:0;animation:festiveSnow var(--speed) linear var(--delay) infinite;transform:translate3d(0,-8vh,0);color:var(--tone);pointer-events:none}
+@keyframes festiveSnow{0%{opacity:0;transform:translate3d(0,-8vh,0) rotate(0deg)}12%{opacity:.43}84%{opacity:.34}100%{opacity:0;transform:translate3d(var(--drift),108vh,0) rotate(150deg)}}
+.brand-mark{animation:heartGreeting 1.5s cubic-bezier(.25,.8,.3,1) both}
+@keyframes heartGreeting{0%{transform:rotate(-6deg) scale(.92)}35%{transform:rotate(-6deg) scale(1.12)}55%{transform:rotate(-6deg) scale(1)}75%{transform:rotate(-6deg) scale(1.07)}100%{transform:rotate(-6deg) scale(1)}}
+.card{animation:none}
+.card.fx-enter{animation:pageArrival .52s cubic-bezier(.22,.8,.23,1) both}
+@keyframes pageArrival{from{opacity:0;transform:translateY(10px) scale(.988)}to{opacity:1;transform:none}}
+.fx-enter .title,.fx-enter .cover h1{animation:titleArrival .58s .06s cubic-bezier(.2,.8,.3,1) both}
+@keyframes titleArrival{from{opacity:0;transform:translateY(11px)}to{opacity:1;transform:none}}
+.fx-enter .options .option{animation:optionArrival .42s cubic-bezier(.2,.8,.3,1) both}
+.fx-enter .options .option:nth-child(1){animation-delay:.06s}
+.fx-enter .options .option:nth-child(2){animation-delay:.11s}
+.fx-enter .options .option:nth-child(3){animation-delay:.16s}
+.fx-enter .options .option:nth-child(4){animation-delay:.21s}
+@keyframes optionArrival{from{opacity:.15;transform:translateY(9px)}to{opacity:1;transform:none}}
+.cat-badge img{animation:catWave .86s cubic-bezier(.3,.8,.4,1) both;transform-origin:50% 75%}
+@keyframes catWave{0%{transform:rotate(-6deg) scale(.91)}45%{transform:rotate(4deg) scale(1.06)}100%{transform:none}}
+.fx-enter .art img{animation:catWave .76s cubic-bezier(.3,.8,.4,1) both}
+.card .scene-stars{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1;user-select:none}
+.scene-stars i{position:absolute;font-style:normal;color:#c78b82;font-size:var(--size);opacity:.18;transform:translate(-50%,-50%)}
+.scene-stars i:nth-child(2n){color:#ccab73}
+.card.cover .scene-stars i,.card[data-scene="letter"] .scene-stars i{opacity:.25}
+.card.night-card .scene-stars i{color:#ffe3b3;opacity:.28;animation:starTwinkle var(--t) ease-in-out var(--d) infinite}
+@keyframes starTwinkle{0%,100%{opacity:.16;transform:translate(-50%,-50%) scale(.85)}50%{opacity:.56;transform:translate(-50%,-50%) scale(1.15)}}
+.card.cover .frame:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 25%,#ffefd181 48%,transparent 62%);transform:translateX(-115%);animation:frameGlint 1.55s .38s ease-out both}
+@keyframes frameGlint{to{transform:translateX(115%)}}
+.card.cover .cover-copy .script{animation:signatureArrival .9s .08s both}
+@keyframes signatureArrival{from{opacity:.1;transform:translateY(6px)}to{opacity:1;transform:none}}
+.feedback.ok{animation:answerBloom .44s cubic-bezier(.2,.8,.4,1) both}
+@keyframes answerBloom{0%{opacity:.2;transform:translateY(8px) scale(.98)}60%{transform:translateY(0) scale(1.008)}100%{opacity:1;transform:none}}
+.option.correct{animation:answerHalo .7s ease-out both}
+@keyframes answerHalo{0%{box-shadow:0 0 0 0 #79a58d66}100%{box-shadow:0 0 0 8px #79a58d00}}
+.round-dot.done{animation:roundBloom .38s cubic-bezier(.2,.8,.3,1) both}
+@keyframes roundBloom{0%{transform:scale(.86)}55%{transform:scale(1.1)}100%{transform:none}}
+.envelope{transform-style:preserve-3d;perspective:900px;isolation:isolate}
+.envelope:before{transform-origin:50% 15%;transition:transform .55s cubic-bezier(.3,.8,.3,1),opacity .55s}
+.envelope:after{z-index:-1}
+.envelope .seal{animation:sealPulse 2.8s ease-in-out infinite;transition:transform .36s ease,opacity .36s ease}
+@keyframes sealPulse{0%,70%,100%{transform:scale(1)}82%{transform:scale(1.075)}93%{transform:scale(1)}}
+.envelope.unsealing{pointer-events:none;animation:envelopeLift .57s ease both}
+.envelope.unsealing:before{transform:translateY(-100px) rotate(45deg) rotateX(55deg);opacity:0}
+.envelope.unsealing .seal{animation:none;transform:scale(1.55) rotate(-12deg);opacity:0}
+@keyframes envelopeLift{0%{transform:none}40%{transform:translateY(-6px) scale(1.035)}100%{transform:translateY(3px) scale(.97);opacity:.55}}
+.letter{animation:letterUnfold .66s cubic-bezier(.2,.8,.22,1) both;transform-origin:top center}
+@keyframes letterUnfold{0%{opacity:0;transform:translateY(12px) scaleY(.91)}70%{opacity:1}100%{transform:none;opacity:1}}
+.letter p{animation:letterLine .65s both}
+.letter p:nth-child(1){animation-delay:.08s}.letter p:nth-child(2){animation-delay:.22s}.letter p:nth-child(3){animation-delay:.36s}
+@keyframes letterLine{from{opacity:.15;transform:translateY(9px)}to{opacity:1;transform:none}}
+.final-art{animation:loveArrival .85s .28s both}
+@keyframes loveArrival{from{opacity:0;transform:translateY(8px) scale(.87)}to{opacity:1;transform:none}}
+#celebrate{position:fixed;inset:0;overflow:hidden;z-index:10;pointer-events:none}
+#celebrate .confetti{position:absolute;left:var(--origin-x);top:var(--origin-y);color:var(--particle-color);font-size:var(--particle-size);opacity:0;animation:loveBurst var(--duration) cubic-bezier(.12,.64,.32,1) both;animation-delay:var(--particle-delay)}
+@keyframes loveBurst{0%{opacity:0;transform:translate3d(-50%,-50%,0) scale(.45)}12%{opacity:.96}55%{opacity:.92;transform:translate3d(var(--x),var(--arc),0) rotate(var(--spin)) scale(1.05)}100%{opacity:0;transform:translate3d(var(--end-x),var(--end-y),0) rotate(var(--spin)) scale(.74)}}
+@media(max-width:700px){.snow span:nth-child(n+13){display:none}.card.cover .frame:after{animation-duration:1.2s}}
+body.motion-paused .snow span,body.motion-paused .scene-stars i,body.motion-paused .seal{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.snow,#celebrate{display:none!important}.card.fx-enter,.fx-enter .title,.fx-enter .option,.cat-badge img,.envelope .seal,.letter p,.final-art{animation:none!important;opacity:1!important;transform:none!important}.card.cover .frame:after{display:none}}
+
 </style>
 </head>
 <body>
-<div class="snow" aria-hidden="true">✦　✧　✦　✧　✦　✧　✦　✧</div>
+<div class="snow" aria-hidden="true"><span style="--left:4%;--size:12px;--speed:13s;--delay:-1s;--drift:-24px;--tone:#b65d76">✦</span><span style="--left:11%;--size:16px;--speed:17s;--delay:-4s;--drift:21px;--tone:#cb9b6a">·</span><span style="--left:22%;--size:9px;--speed:21s;--delay:-7s;--drift:15px;--tone:#d9a9b4">·</span><span style="--left:33%;--size:20px;--speed:15s;--delay:-10s;--drift:-17px;--tone:#d2a476">♡</span><span style="--left:42%;--size:13px;--speed:19s;--delay:-13s;--drift:-24px;--tone:#b65d76">✦</span><span style="--left:53%;--size:11px;--speed:23s;--delay:-16s;--drift:21px;--tone:#b65d76">·</span><span style="--left:63%;--size:12px;--speed:13s;--delay:-19s;--drift:15px;--tone:#cb9b6a">♡</span><span style="--left:71%;--size:16px;--speed:17s;--delay:-2s;--drift:-17px;--tone:#d9a9b4">·</span><span style="--left:84%;--size:9px;--speed:21s;--delay:-5s;--drift:-24px;--tone:#d2a476">✦</span><span style="--left:94%;--size:20px;--speed:15s;--delay:-8s;--drift:21px;--tone:#b65d76">❄</span><span style="--left:8%;--size:13px;--speed:19s;--delay:-11s;--drift:15px;--tone:#b65d76">♡</span><span style="--left:89%;--size:11px;--speed:23s;--delay:-14s;--drift:-17px;--tone:#cb9b6a">·</span><span style="--left:17%;--size:12px;--speed:13s;--delay:-17s;--drift:-24px;--tone:#d9a9b4">✦</span><span style="--left:27%;--size:16px;--speed:17s;--delay:-0s;--drift:21px;--tone:#d2a476">·</span><span style="--left:47%;--size:9px;--speed:21s;--delay:-3s;--drift:15px;--tone:#b65d76">·</span><span style="--left:58%;--size:20px;--speed:15s;--delay:-6s;--drift:-17px;--tone:#b65d76">♡</span><span style="--left:77%;--size:13px;--speed:19s;--delay:-9s;--drift:-24px;--tone:#cb9b6a">✦</span><span style="--left:97%;--size:11px;--speed:23s;--delay:-12s;--drift:21px;--tone:#d9a9b4">·</span></div>
 <div class="wrap">
 <header class="top">
   <button class="brand" id="home" aria-label="На обкладинку"><span class="brand-mark">♥</span><span>Наш 2026<small>Кіріл × Юля</small></span></button>
   <div class="chapter"><span id="part"></span><b id="number">01 / 17</b></div>
   <button class="icon-btn" id="menu" aria-label="Відкрити зміст" aria-haspopup="dialog"><span aria-hidden="true">▦</span></button>
 </header>
-<div id="progress" class="progress" role="progressbar" aria-label="Прогрес історії" aria-valuemin="0" aria-valuemax="17" aria-valuenow="1"><i></i></div>
+<div id="progress" class="progress" role="progressbar" aria-label="Прогрес історії" aria-valuemin="0" aria-valuemax="18" aria-valuenow="1"><i></i></div>
 <main id="stage" tabindex="-1" aria-live="polite"></main>
 <footer class="nav" id="nav"><button class="secondary" id="prev">← Назад</button><span class="nav-hint" id="hint"></span><button class="primary" id="next">Далі →</button></footer>
 <footer class="credits"><span>Для Юлечки ♡</span><button id="about">Про цю історію</button></footer>
@@ -138,6 +200,8 @@ function duration(n){return Math.floor(n/3600)+' год '+Math.floor(n%3600/60)+
 const rounds=(which,max)=>'<div class="rounds">'+Array.from({length:max},(_,i)=>'<span class="round-dot '+(i===which?'current':i<which?'done':'')+'">'+(i<which?'✓':i+1)+'</span>').join('')+'<span class="round-note">Раунд '+(which+1)+' / '+max+'</span></div>';
 function box(content,cls=''){return '<article class="card '+cls+'">'+content+'</article>'}
 function bubble(a,b,date,whoA='Кіріл',whoB='Юля'){return '<div class="bubble-pair"><span class="stamp">'+E(date)+' · та сама секунда</span><div class="bubble"><small>'+E(whoA)+'</small>'+E(a)+'</div><div class="bubble right"><small>'+E(whoB)+'</small>'+E(b)+'</div></div>'}
+let lastScene="";
+let openingLetter=false;
 function render(focus=true){
  let ix=st.page,p=screen(),content='',r=0,key='';
  $("part").textContent=slides[ix][0];$("number").textContent=String(ix+1).padStart(2,'0')+' / '+slides.length;
@@ -171,6 +235,16 @@ function render(focus=true){
  case 16:content=box(heading('16 · ОСТАННІЙ ЕКСПОНАТ','Конверт для Юлечки','')+(st.opened?'<div class="letter"><p>Малішочек мой маленький, спасибо тебе за всьо, што було в цьом году. Це був самий яркій, самий лучший і самий насищений год в моей жизні. Я очень рад, што в цьом году встретіл тебя, і што у нас столько запомінающихся крутих моментов. Я хочу, щоб і дальше каждий год їх ставало всьо больше і больше.</p><p>Спасибо за всьо, што ти сделала для меня, маліш. Я всьо очень ценю і очень благодарен тебе за всьо.</p><p>ЛЮБЛЮЮЮЮ ТІБЯЯЯ, ЛЮБОВЬ МОЯ 💋💋💋💋💋💋💋💋💋💋💋💋💋</p></div>'+media('cat-07','Котики обіймаються').replace('<img ','<img class="final-art" ')+'<p class="score-end center">Вгадані відповіді: '+score()+'</p>':'<button class="envelope" id="open-letter" aria-label="Відкрити лист"><span class="seal">♥</span><strong>Від Кіріла, для Юлі</strong></button><p class="caption center">Натисни на печатку, щоб прочитати лист.</p>'),'center soft');next.textContent=st.opened?'Знову на початок ↻':'Відкрити лист ♡';break;
  }
  stage.innerHTML=content;
+ const card=stage.querySelector('.card'),scene=p+':'+r;
+ if(card){
+  if(lastScene!==scene||focus)card.classList.add('fx-enter');
+  card.setAttribute('data-scene',p===0?'cover':p===7?'night':p===16?'letter':'quiz');
+  const deco=document.createElement('div');deco.className='scene-stars';deco.setAttribute('aria-hidden','true');
+  const stars=p===7?[[8,5],[24,3],[46,6],[66,3],[88,7],[95,30],[4,46],[96,76],[8,91],[83,94]]:[[5,4],[91,7],[96,23],[4,77],[91,93],[12,96]];
+  deco.innerHTML=stars.map((a,i)=>'<i style="left:'+a[0]+'%;top:'+a[1]+'%;--size:'+(i%3===0?17:10)+'px;--t:'+(3.4+i*.3)+'s;--d:-'+(i*.57)+'s">'+(i%3===1?'♡':i%3===2?'✧':'✦')+'</i>').join('');
+  card.appendChild(deco);
+ }
+ lastScene=scene;
  const badges={0:'cat-13',2:'cat-03',4:'cat-12',5:'cat-05',6:'cat-21',7:r===3?'extra-09':'extra-17',8:'cat-17',10:'cat-06',11:r===0?'cat-24':'cat-09',12:'cat-22',14:'cat-23',15:'extra-20',16:'cat-20',17:'cat-04'};
  if(badges[p]){const a=stage.querySelector('.card');a.classList.add('has-badge');const d=document.createElement('div');d.className='cat-badge';d.innerHTML=media(badges[p],'');d.setAttribute('aria-hidden','true');a.appendChild(d)}
  stage.querySelectorAll('[data-gallery]').forEach(b=>b.onclick=()=>{st.gallery=b.dataset.gallery;render(false)});
@@ -183,7 +257,7 @@ function render(focus=true){
  stage.querySelectorAll('[data-answer]').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.key,Number(b.dataset.answer))));
  stage.querySelectorAll('[data-memory]').forEach(b=>b.onclick=()=>{st.memory=b.dataset.memory;render(false)});
  if($('note'))$('note').addEventListener('input',e=>{st.note=e.target.value;});
- if($('open-letter'))$('open-letter').onclick=()=>{st.opened=true;render(false);confetti()};
+ if($('open-letter'))$('open-letter').onclick=openLetter;
  if(focus){window.scrollTo({top:0,behavior:'instant'});const h=stage.querySelector('h1');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}
 }
 function score(){let wins=0,total=0;for(let [k,v] of Object.entries(st.answers)){let q=k.startsWith('ritual')?rituals[Number(k.slice(-1))]:Q[k];if(q){total++;if(v===q.correct)wins++}}return wins+' / '+total}
@@ -192,11 +266,37 @@ function advance(){
  if(next.disabled)return;const p=screen();
  if(p===5&&st.rounds.sticker!==1){st.rounds.sticker=1;render();return}
  if((p===7||p===11||p===12||p===13)){const k=p===7?'ritual':p===11?'vocab':p===12?'quote':'phrase';const max=p===7?3:2;if((st.rounds[k]||0)<max){st.rounds[k]=(st.rounds[k]||0)+1;render();return}}
- if(p===16){if(!st.opened){st.opened=true;render(false);confetti()}else {st=blank();render()}return}
+ if(p===16){if(!st.opened){openLetter()}else {st=blank();render()}return}
  navigate(st.page+1)
 }
 function back(){if(screen()===5&&(st.rounds.sticker||0)>0){st.rounds.sticker--;render();return}if([7,11,12,13].includes(screen())){const k=screen()===7?'ritual':screen()===11?'vocab':screen()===12?'quote':'phrase';if((st.rounds[k]||0)>0){st.rounds[k]--;render();return}}navigate(st.page-1)}
-function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('celebrate');for(let i=0;i<15;i++){const e=document.createElement('span');e.className='confetti';e.textContent=['♡','✦','♥','✧'][i%4];e.style.setProperty('--x',(Math.random()*290-145)+'px');e.style.setProperty('--y',(Math.random()*230+35)+'px');c.append(e);setTimeout(()=>e.remove(),1100)}}
+function openLetter(){
+ if(st.opened||openingLetter||screen()!==16)return;
+ const envelope=$('open-letter');
+ const reveal=()=>{st.opened=true;render(false);confetti('letter')};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||!envelope){reveal();return}
+ openingLetter=true;next.disabled=true;envelope.classList.add('unsealing');
+ setTimeout(()=>{openingLetter=false;if(screen()===16&&envelope.isConnected){reveal()}else if(screen()===16){render(false)}},570);
+}
+function confetti(kind='answer'){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const c=$('celebrate');c.innerHTML='';
+ const source=kind==='letter'?stage.querySelector('.letter'):stage.querySelector('.option.correct');
+ const rect=source?.getBoundingClientRect();
+ const x=rect?Math.max(24,Math.min(innerWidth-24,rect.left+rect.width/2)):innerWidth/2;
+ const y=rect?Math.max(30,Math.min(innerHeight-30,rect.top+Math.min(rect.height/2,80))):innerHeight*.45;
+ const n=kind==='letter'?25:14;
+ for(let i=0;i<n;i++){
+  const e=document.createElement('span');e.className='confetti';e.textContent=['♡','✦','♥','✧','❄'][i%5];
+  const angle=(i/n)*Math.PI*2,spread=(kind==='letter'?125:90)+Math.random()*75;
+  const dx=Math.cos(angle)*spread,dy=Math.sin(angle)*spread;
+  const stl=e.style, set=(k,v)=>stl.setProperty(k,v);
+  set('--origin-x',x+'px');set('--origin-y',y+'px');set('--x',dx+'px');set('--arc',(dy-65)+'px');set('--end-x',(dx*1.2)+'px');set('--end-y',(dy+55)+'px');
+  set('--spin',((i%2?-1:1)*(30+i*7))+'deg');set('--particle-color',['#bd4e66','#d2a35c','#f4bac4','#e4bd79'][i%4]);set('--particle-size',(12+i%5*3)+'px');set('--duration',(kind==='letter'?1.4:1.05)+'s');set('--particle-delay',(i%5)*.025+'s');
+  c.appendChild(e);setTimeout(()=>e.remove(),1800);
+ }
+}
+document.addEventListener('visibilitychange',()=>{document.body.classList.toggle('motion-paused',document.hidden)});
 function modal(kind){
  $("modal").innerHTML=kind==='menu'?'<div class="dialog-menu">'+slides.map((s,i)=>'<button class="jump '+(i===st.page?'on':'')+'" data-jump="'+i+'"><span>'+String(i+1).padStart(2,'0')+'</span>'+E(s[1])+'</button>').join('')+'</div>':'<div class="modal-copy"><h2>Про цю історію</h2><p>Цифри та цитати перевірені за основним чатом (11 лютого по 28 грудня 2026, час Києва). У ньому 543 010 звичайних повідомлень та 981 службова подія. Перший короткий чат не враховано.</p><p>Нічний бонус: повідомлення після першого побажання добраніч або однієї з чотирьох перевірених goodnight-GIF кожного вечора (20:00-04:59); кожне повідомлення рахувалося один раз. Гіфки й стікери в питаннях та рейтингах взяті з чату або замінені точними якіснішими копіями. Декоративні стікери Peach & Goma не враховано в статистиці. Обкладинка Peach &amp; Goma від Bu Jue Xiao Xiao, <a href="https://blog.peachandgoma.com/2022/11/peach-and-goma-christmas-images.html" target="_blank" rel="noopener noreferrer">офіційна ілюстрація</a>. Це подарунок для Юлі.</p><p>Сайт працює без мережі. Відповіді, прогрес і нотатка не зберігаються після перезавантаження або закриття гри. Повна переписка не вбудована.</p><button class="secondary" id="restart">Скинути прогрес гри</button></div>';
  details.showModal();details.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{details.close();navigate(Number(b.dataset.jump))});
