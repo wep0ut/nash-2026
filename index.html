@@ -142,9 +142,26 @@ const slides=[
 const screenOrder=[0,1,2,3,4,5,17,6,7,8,9,10,11,12,13,14,15,16];
 const screen=()=>screenOrder[st.page];
 const blank=()=>({page:0,answers:{},rounds:{},gallery:'shared',memory:null,note:'',opened:false});
-let st=blank();
-// Remove prior saved answers; current game state lives only in memory.
+const STORAGE_KEY='our-2026-peach-v5';
+function loadState(){
+ const clean=blank();
+ try{
+  const raw=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');
+  if(!raw||typeof raw!=='object')return clean;
+  if(Number.isInteger(raw.page))clean.page=Math.max(0,Math.min(slides.length-1,raw.page));
+  const answerKeys=['total','sync','record','stickers','sticker1','sticker2','gif','ritual0','ritual1','ritual2','late','hearts','audio','vocab','vocabKirill','wordOrigin','quote1','quote2','quote3','phrase1','phrase2','phrase3'];
+  if(raw.answers&&typeof raw.answers==='object')for(const k of answerKeys){const v=raw.answers[k];if(Number.isInteger(v)&&v>=0&&v<=3)clean.answers[k]=v}
+  if(raw.rounds&&typeof raw.rounds==='object')for(const [k,max] of Object.entries({sticker:1,ritual:3,vocab:2,quote:2,phrase:2})){const v=raw.rounds[k];if(Number.isInteger(v))clean.rounds[k]=Math.max(0,Math.min(max,v))}
+  if(['shared','kirill','yulia'].includes(raw.gallery))clean.gallery=raw.gallery;
+  if(['march','film-together','ritual','anniversary-gift'].includes(raw.memory))clean.memory=raw.memory;
+  if(typeof raw.note==='string')clean.note=raw.note.slice(0,500);
+  clean.opened=raw.opened===true;
+ }catch{}
+ return clean;
+}
 try{localStorage.removeItem('our-2026-peach-v4')}catch{}
+let st=loadState();
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(st))}catch{}}
 const Q={
  total:{question:'Скільки повідомлень ви написали?',opts:['312 тисяч','543 тисячі','725 тисяч','Понад мільйон'],correct:1,why:'<strong>'+F(data.messages)+' повідомлень.</strong> Кіріл: '+F(data.kirill)+', Юля: '+F(data.yulia)+'. Це приблизно 1 697 на активний день.'},
  sync:{question:'Скільки разів ви писали в одну й ту саму секунду?',opts:['2 700 секунд','8 420 секунд','15 557 секунд','31 956 секунд'],correct:2,why:'<strong>15 557 секунд!</strong> У ці секунди ви обоє встигли відправити загалом 31 956 повідомлень.'},
@@ -203,6 +220,7 @@ function bubble(a,b,date,whoA='Кіріл',whoB='Юля'){return '<div class="bu
 let lastScene="";
 let openingLetter=false;
 function render(focus=true){
+ save();
  let ix=st.page,p=screen(),content='',r=0,key='';
  $("part").textContent=slides[ix][0];$("number").textContent=String(ix+1).padStart(2,'0')+' / '+slides.length;
  $("progress").setAttribute('aria-valuenow',ix+1);$("progress").firstElementChild.style.width=((ix+1)/slides.length*100)+'%';
@@ -231,7 +249,7 @@ function render(focus=true){
   break;
  }
  case 14:const mmax=Math.max(...data.months.map(x=>x[1]));content=box(heading('14 · МІСЯЦЬ ЗА МІСЯЦЕМ','І так увесь рік','')+'<span class="stat">'+F(data.messages)+'</span><span class="stat-label">повідомлень в основному чаті</span><div class="bar-chart">'+data.months.map(x=>'<div class="bar"><span>'+x[0]+'</span><div class="bar-bg" role="img" aria-label="'+x[0]+': '+F(x[1])+' повідомлень"><i style="width:'+(x[1]/mmax*100).toFixed(1)+'%"></i></div><b>'+F(x[1])+'</b></div>').join('')+'</div><p class="caption">З 11 лютого по 28 грудня.</p>');break;
- case 15:content=box(heading('15 · НАШІ СПОГАДИ','Що заберемо з собою в 2027?','Що тобі найбільше запам’яталося?')+'<div class="memory-grid">'+memories.map(x=>'<button class="memory '+(st.memory===x.id?'selected':'')+'" data-memory="'+x.id+'" aria-pressed="'+(st.memory===x.id)+'"><span>'+x.date+'</span>'+E(x.name)+'</button>').join('')+'</div><label for="note" class="caption">Або напиши свій спогад</label><textarea id="note" class="note-field" maxlength="500" autocomplete="off" placeholder="Я найбільше хочу пам’ятати…">'+E(st.note||'')+'</textarea><p class="tiny">Твій вибір не зберігається після закриття гри.</p>','rose-card');break;
+ case 15:content=box(heading('15 · НАШІ СПОГАДИ','Що заберемо з собою в 2027?','Що тобі найбільше запам’яталося?')+'<div class="memory-grid">'+memories.map(x=>'<button class="memory '+(st.memory===x.id?'selected':'')+'" data-memory="'+x.id+'" aria-pressed="'+(st.memory===x.id)+'"><span>'+x.date+'</span>'+E(x.name)+'</button>').join('')+'</div><label for="note" class="caption">Або напиши свій спогад</label><textarea id="note" class="note-field" maxlength="500" autocomplete="off" placeholder="Я найбільше хочу пам’ятати…">'+E(st.note||'')+'</textarea><p class="tiny">Твій вибір зберігається лише на цьому пристрої.</p>','rose-card');break;
  case 16:content=box(heading('16 · ОСТАННІЙ ЕКСПОНАТ','Конверт для Юлечки','')+(st.opened?'<div class="letter"><p>Малішочек мой маленький, спасибо тебе за всьо, што було в цьом году. Це був самий яркій, самий лучший і самий насищений год в моей жизні. Я очень рад, што в цьом году встретіл тебя, і што у нас столько запомінающихся крутих моментов. Я хочу, щоб і дальше каждий год їх ставало всьо больше і больше.</p><p>Спасибо за всьо, што ти сделала для меня, маліш. Я всьо очень ценю і очень благодарен тебе за всьо.</p><p>ЛЮБЛЮЮЮЮ ТІБЯЯЯ, ЛЮБОВЬ МОЯ 💋💋💋💋💋💋💋💋💋💋💋💋💋</p></div>'+media('cat-07','Котики обіймаються').replace('<img ','<img class="final-art" ')+'<p class="score-end center">Вгадані відповіді: '+score()+'</p>':'<button class="envelope" id="open-letter" aria-label="Відкрити лист"><span class="seal">♥</span><strong>Від Кіріла, для Юлі</strong></button><p class="caption center">Натисни на печатку, щоб прочитати лист.</p>'),'center soft');next.textContent=st.opened?'Знову на початок ↻':'Відкрити лист ♡';break;
  }
  stage.innerHTML=content;
@@ -256,7 +274,7 @@ function render(focus=true){
  if(p===0)$("hint").textContent='18 експонатів';
  stage.querySelectorAll('[data-answer]').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.key,Number(b.dataset.answer))));
  stage.querySelectorAll('[data-memory]').forEach(b=>b.onclick=()=>{st.memory=b.dataset.memory;render(false)});
- if($('note'))$('note').addEventListener('input',e=>{st.note=e.target.value;});
+ if($('note'))$('note').addEventListener('input',e=>{st.note=e.target.value;save()});
  if($('open-letter'))$('open-letter').onclick=openLetter;
  if(focus){window.scrollTo({top:0,behavior:'instant'});const h=stage.querySelector('h1');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}
 }
@@ -266,7 +284,7 @@ function advance(){
  if(next.disabled)return;const p=screen();
  if(p===5&&st.rounds.sticker!==1){st.rounds.sticker=1;render();return}
  if((p===7||p===11||p===12||p===13)){const k=p===7?'ritual':p===11?'vocab':p===12?'quote':'phrase';const max=p===7?3:2;if((st.rounds[k]||0)<max){st.rounds[k]=(st.rounds[k]||0)+1;render();return}}
- if(p===16){if(!st.opened){openLetter()}else {st=blank();render()}return}
+ if(p===16){if(!st.opened){openLetter()}else navigate(0);return}
  navigate(st.page+1)
 }
 function back(){if(screen()===5&&(st.rounds.sticker||0)>0){st.rounds.sticker--;render();return}if([7,11,12,13].includes(screen())){const k=screen()===7?'ritual':screen()===11?'vocab':screen()===12?'quote':'phrase';if((st.rounds[k]||0)>0){st.rounds[k]--;render();return}}navigate(st.page-1)}
@@ -298,13 +316,13 @@ function confetti(kind='answer'){
 }
 document.addEventListener('visibilitychange',()=>{document.body.classList.toggle('motion-paused',document.hidden)});
 function modal(kind){
- $("modal").innerHTML=kind==='menu'?'<div class="dialog-menu">'+slides.map((s,i)=>'<button class="jump '+(i===st.page?'on':'')+'" data-jump="'+i+'"><span>'+String(i+1).padStart(2,'0')+'</span>'+E(s[1])+'</button>').join('')+'</div>':'<div class="modal-copy"><h2>Про цю історію</h2><p>Цифри та цитати перевірені за основним чатом (11 лютого по 28 грудня 2026, час Києва). У ньому 543 010 звичайних повідомлень та 981 службова подія. Перший короткий чат не враховано.</p><p>Нічний бонус: повідомлення після першого побажання добраніч або однієї з чотирьох перевірених goodnight-GIF кожного вечора (20:00-04:59); кожне повідомлення рахувалося один раз. Гіфки й стікери в питаннях та рейтингах взяті з чату або замінені точними якіснішими копіями. Декоративні стікери Peach & Goma не враховано в статистиці. Обкладинка Peach &amp; Goma від Bu Jue Xiao Xiao, <a href="https://blog.peachandgoma.com/2022/11/peach-and-goma-christmas-images.html" target="_blank" rel="noopener noreferrer">офіційна ілюстрація</a>. Це подарунок для Юлі.</p><p>Сайт працює без мережі. Відповіді, прогрес і нотатка не зберігаються після перезавантаження або закриття гри. Повна переписка не вбудована.</p><button class="secondary" id="restart">Скинути прогрес гри</button></div>';
+ $("modal").innerHTML=kind==='menu'?'<div class="dialog-menu">'+slides.map((s,i)=>'<button class="jump '+(i===st.page?'on':'')+'" data-jump="'+i+'"><span>'+String(i+1).padStart(2,'0')+'</span>'+E(s[1])+'</button>').join('')+'</div>':'<div class="modal-copy"><h2>Про цю історію</h2><p>Цифри та цитати перевірені за основним чатом (11 лютого по 28 грудня 2026, час Києва). У ньому 543 010 звичайних повідомлень та 981 службова подія. Перший короткий чат не враховано.</p><p>Нічний бонус: повідомлення після першого побажання добраніч або однієї з чотирьох перевірених goodnight-GIF кожного вечора (20:00-04:59); кожне повідомлення рахувалося один раз. Гіфки й стікери в питаннях та рейтингах взяті з чату або замінені точними якіснішими копіями. Декоративні стікери Peach & Goma не враховано в статистиці. Обкладинка Peach &amp; Goma від Bu Jue Xiao Xiao, <a href="https://blog.peachandgoma.com/2022/11/peach-and-goma-christmas-images.html" target="_blank" rel="noopener noreferrer">офіційна ілюстрація</a>. Це подарунок для Юлі.</p><p>Сайт працює без мережі. Відповіді, прогрес і нотатка зберігаються лише в цьому браузері. Повна переписка не вбудована.</p><button class="secondary" id="restart">Скинути прогрес гри</button></div>';
  details.showModal();details.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{details.close();navigate(Number(b.dataset.jump))});
  if($('restart'))$('restart').onclick=()=>{if(confirm('Почати гру заново? Відповіді й нотатка поточної гри будуть видалені.')){st=blank();details.close();render()}};
 }
-$('menu').onclick=()=>modal('menu');$('about').onclick=()=>modal('about');$('home').onclick=()=>{st=blank();render()};details.querySelector('.close').onclick=()=>details.close();details.addEventListener('click',e=>{if(e.target===details)details.close()});next.onclick=advance;prev.onclick=back;
+$('menu').onclick=()=>modal('menu');$('about').onclick=()=>modal('about');$('home').onclick=()=>navigate(0);details.querySelector('.close').onclick=()=>details.close();details.addEventListener('click',e=>{if(e.target===details)details.close()});next.onclick=advance;prev.onclick=back;
 document.addEventListener('keydown',e=>{if(details.open||['INPUT','TEXTAREA','BUTTON','A'].includes(document.activeElement?.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();advance()}if(e.key==='ArrowLeft'){e.preventDefault();back()}});
-window.addEventListener("pageshow",e=>{if(e.persisted){if(details.open)details.close();st=blank();render()}});
+window.addEventListener("pageshow",e=>{if(e.persisted){if(details.open)details.close();st=loadState();openingLetter=false;render()}});
 render(false);
 </script>
 </body></html>
